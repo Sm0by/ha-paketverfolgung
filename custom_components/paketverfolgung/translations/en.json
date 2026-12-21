@@ -1,0 +1,206 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Paketverfolgung",
+        "description": "After setup, add parcels with \"Add parcel\" or the \"New tracking number\" text field.",
+        "data": {
+          "postcode": "Postcode",
+          "interval": "Update every",
+          "keep_days": "Remove delivered parcels after"
+        },
+        "data_description": {
+          "postcode": "Optional. Only sent to GLS, where it unlocks the parcel history.",
+          "interval": "Delivered parcels are no longer polled.",
+          "keep_days": "0 = never remove automatically."
+        }
+      }
+    },
+    "error": {
+      "invalid_postcode": "Enter five digits or leave the field empty."
+    },
+    "abort": {
+      "single_instance_allowed": "Paketverfolgung is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Paketverfolgung",
+        "description": "After setup, add parcels with \"Add parcel\" or the \"New tracking number\" text field.",
+        "data": {
+          "postcode": "Postcode",
+          "interval": "Update every",
+          "keep_days": "Remove delivered parcels after"
+        },
+        "data_description": {
+          "postcode": "Optional. Only sent to GLS, where it unlocks the parcel history.",
+          "interval": "Delivered parcels are no longer polled.",
+          "keep_days": "0 = never remove automatically."
+        }
+      }
+    },
+    "error": {
+      "invalid_postcode": "Enter five digits or leave the field empty."
+    }
+  },
+  "config_subentries": {
+    "parcel": {
+      "entry_type": "Parcel",
+      "initiate_flow": {
+        "user": "Add parcel",
+        "reconfigure": "Edit parcel"
+      },
+      "step": {
+        "user": {
+          "title": "Add parcel",
+          "data": {
+            "number": "Tracking number",
+            "name": "Name",
+            "carrier": "Carrier"
+          },
+          "data_description": {
+            "number": "Spaces are allowed.",
+            "name": "Optional, for example \"Shoes\".",
+            "carrier": "\"Automatic\" detects the carrier from the number."
+          }
+        },
+        "reconfigure": {
+          "title": "Edit parcel",
+          "description": "Tracking number: {number}",
+          "data": {
+            "name": "Name",
+            "carrier": "Carrier"
+          },
+          "data_description": {
+            "name": "Optional, for example \"Shoes\".",
+            "carrier": "\"Automatic\" detects the carrier from the number."
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "This is not a valid tracking number.",
+        "already_tracked": "This parcel is already being tracked."
+      },
+      "abort": {
+        "reconfigure_successful": "Your changes have been saved."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "parcel": {
+        "state": {
+          "not_found": "Not found yet",
+          "announced": "Announced",
+          "in_transit": "In transit",
+          "out_for_delivery": "Out for delivery",
+          "ready_for_pickup": "Ready for pickup",
+          "delivered": "Delivered",
+          "problem": "Problem",
+          "unknown_status": "Unknown status"
+        },
+        "state_attributes": {
+          "number": {
+            "name": "Tracking number"
+          },
+          "carrier": {
+            "name": "Carrier"
+          },
+          "status_text": {
+            "name": "Message"
+          },
+          "expected_date": {
+            "name": "Expected date"
+          },
+          "expected_from": {
+            "name": "Expected from"
+          },
+          "expected_to": {
+            "name": "Expected until"
+          },
+          "delivered_at": {
+            "name": "Delivered at"
+          },
+          "events": {
+            "name": "History"
+          },
+          "url": {
+            "name": "Tracking page"
+          },
+          "error": {
+            "name": "Error"
+          }
+        }
+      },
+      "today": {
+        "name": "Parcels today",
+        "unit_of_measurement": "parcels"
+      },
+      "open": {
+        "name": "Open parcels",
+        "unit_of_measurement": "parcels"
+      }
+    },
+    "text": {
+      "new_parcel": {
+        "name": "New tracking number"
+      }
+    }
+  },
+  "selector": {
+    "carrier": {
+      "options": {
+        "auto": "Automatic",
+        "dhl": "DHL",
+        "gls": "GLS",
+        "hermes": "Hermes",
+        "dpd": "DPD"
+      }
+    }
+  },
+  "services": {
+    "add_parcel": {
+      "name": "Add parcel",
+      "description": "Tracks a new shipment.",
+      "fields": {
+        "number": {
+          "name": "Tracking number",
+          "description": "Spaces are allowed."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Optional, for example \"Shoes\"."
+        },
+        "carrier": {
+          "name": "Carrier",
+          "description": "\"Automatic\" detects the carrier from the number."
+        }
+      }
+    },
+    "remove_parcel": {
+      "name": "Remove parcel",
+      "description": "Stops tracking a shipment.",
+      "fields": {
+        "number": {
+          "name": "Tracking number",
+          "description": "Number of the parcel to remove."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_number": {
+      "message": "This is not a valid tracking number."
+    },
+    "already_tracked": {
+      "message": "This parcel is already being tracked."
+    },
+    "not_tracked": {
+      "message": "This parcel is not being tracked."
+    },
+    "not_loaded": {
+      "message": "Paketverfolgung is not set up or not loaded."
+    }
+  }
+}

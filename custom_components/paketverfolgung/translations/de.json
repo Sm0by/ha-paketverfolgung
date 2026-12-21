@@ -1,0 +1,206 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Paketverfolgung",
+        "description": "Pakete fügst du nach der Einrichtung über „Paket hinzufügen“ oder das Textfeld „Neue Sendungsnummer“ hinzu.",
+        "data": {
+          "postcode": "Postleitzahl",
+          "interval": "Abfrage alle",
+          "keep_days": "Zugestellte Pakete entfernen nach"
+        },
+        "data_description": {
+          "postcode": "Optional. Geht nur an GLS und schaltet dort den Sendungsverlauf frei.",
+          "interval": "Zugestellte Pakete werden nicht mehr abgefragt.",
+          "keep_days": "0 = nie automatisch entfernen."
+        }
+      }
+    },
+    "error": {
+      "invalid_postcode": "Bitte fünf Ziffern eingeben oder das Feld leer lassen."
+    },
+    "abort": {
+      "single_instance_allowed": "Die Paketverfolgung ist schon eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Paketverfolgung",
+        "description": "Pakete fügst du nach der Einrichtung über „Paket hinzufügen“ oder das Textfeld „Neue Sendungsnummer“ hinzu.",
+        "data": {
+          "postcode": "Postleitzahl",
+          "interval": "Abfrage alle",
+          "keep_days": "Zugestellte Pakete entfernen nach"
+        },
+        "data_description": {
+          "postcode": "Optional. Geht nur an GLS und schaltet dort den Sendungsverlauf frei.",
+          "interval": "Zugestellte Pakete werden nicht mehr abgefragt.",
+          "keep_days": "0 = nie automatisch entfernen."
+        }
+      }
+    },
+    "error": {
+      "invalid_postcode": "Bitte fünf Ziffern eingeben oder das Feld leer lassen."
+    }
+  },
+  "config_subentries": {
+    "parcel": {
+      "entry_type": "Paket",
+      "initiate_flow": {
+        "user": "Paket hinzufügen",
+        "reconfigure": "Paket bearbeiten"
+      },
+      "step": {
+        "user": {
+          "title": "Paket hinzufügen",
+          "data": {
+            "number": "Sendungsnummer",
+            "name": "Name",
+            "carrier": "Paketdienst"
+          },
+          "data_description": {
+            "number": "Leerzeichen sind erlaubt.",
+            "name": "Optional, zum Beispiel „Schuhe“.",
+            "carrier": "„Automatisch“ erkennt den Dienst an der Nummer."
+          }
+        },
+        "reconfigure": {
+          "title": "Paket bearbeiten",
+          "description": "Sendungsnummer: {number}",
+          "data": {
+            "name": "Name",
+            "carrier": "Paketdienst"
+          },
+          "data_description": {
+            "name": "Optional, zum Beispiel „Schuhe“.",
+            "carrier": "„Automatisch“ erkennt den Dienst an der Nummer."
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "Das ist keine gültige Sendungsnummer.",
+        "already_tracked": "Dieses Paket wird schon verfolgt."
+      },
+      "abort": {
+        "reconfigure_successful": "Die Änderungen wurden gespeichert."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "parcel": {
+        "state": {
+          "not_found": "Noch nicht gefunden",
+          "announced": "Angekündigt",
+          "in_transit": "Unterwegs",
+          "out_for_delivery": "In Zustellung",
+          "ready_for_pickup": "Abholbereit",
+          "delivered": "Zugestellt",
+          "problem": "Problem",
+          "unknown_status": "Unbekannter Status"
+        },
+        "state_attributes": {
+          "number": {
+            "name": "Sendungsnummer"
+          },
+          "carrier": {
+            "name": "Paketdienst"
+          },
+          "status_text": {
+            "name": "Meldung"
+          },
+          "expected_date": {
+            "name": "Voraussichtlicher Liefertag"
+          },
+          "expected_from": {
+            "name": "Zustellung ab"
+          },
+          "expected_to": {
+            "name": "Zustellung bis"
+          },
+          "delivered_at": {
+            "name": "Zugestellt am"
+          },
+          "events": {
+            "name": "Verlauf"
+          },
+          "url": {
+            "name": "Tracking-Seite"
+          },
+          "error": {
+            "name": "Fehler"
+          }
+        }
+      },
+      "today": {
+        "name": "Pakete heute",
+        "unit_of_measurement": "Pakete"
+      },
+      "open": {
+        "name": "Pakete offen",
+        "unit_of_measurement": "Pakete"
+      }
+    },
+    "text": {
+      "new_parcel": {
+        "name": "Neue Sendungsnummer"
+      }
+    }
+  },
+  "selector": {
+    "carrier": {
+      "options": {
+        "auto": "Automatisch",
+        "dhl": "DHL",
+        "gls": "GLS",
+        "hermes": "Hermes",
+        "dpd": "DPD"
+      }
+    }
+  },
+  "services": {
+    "add_parcel": {
+      "name": "Paket hinzufügen",
+      "description": "Verfolgt eine neue Sendung.",
+      "fields": {
+        "number": {
+          "name": "Sendungsnummer",
+          "description": "Leerzeichen sind erlaubt."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Optional, zum Beispiel „Schuhe“."
+        },
+        "carrier": {
+          "name": "Paketdienst",
+          "description": "„Automatisch“ erkennt den Dienst an der Nummer."
+        }
+      }
+    },
+    "remove_parcel": {
+      "name": "Paket entfernen",
+      "description": "Beendet die Verfolgung einer Sendung.",
+      "fields": {
+        "number": {
+          "name": "Sendungsnummer",
+          "description": "Nummer des Pakets, das entfernt werden soll."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_number": {
+      "message": "Das ist keine gültige Sendungsnummer."
+    },
+    "already_tracked": {
+      "message": "Dieses Paket wird schon verfolgt."
+    },
+    "not_tracked": {
+      "message": "Dieses Paket wird nicht verfolgt."
+    },
+    "not_loaded": {
+      "message": "Die Paketverfolgung ist nicht eingerichtet oder nicht geladen."
+    }
+  }
+}
