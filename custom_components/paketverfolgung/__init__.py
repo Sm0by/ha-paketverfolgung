@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
+from pathlib import Path
+
 import voluptuous as vol
 
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import CONF_NAME, Platform
 from homeassistant.core import HomeAssistant, ServiceCall
@@ -13,7 +18,14 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 
 from .carriers import FETCHERS, is_valid_number, normalize_number
-from .const import CARRIER_AUTO, CONF_CARRIER, CONF_NUMBER, DOMAIN
+from .const import (
+    CARD_FILE,
+    CARD_URL,
+    CARRIER_AUTO,
+    CONF_CARRIER,
+    CONF_NUMBER,
+    DOMAIN,
+)
 from .coordinator import (
     PaketConfigEntry,
     PaketCoordinator,
@@ -59,8 +71,21 @@ def validate_new_number(entry: PaketConfigEntry, raw: str) -> str:
     return number
 
 
+async def _async_register_card(hass: HomeAssistant) -> None:
+    """Dashboard-Karte ausliefern und im Frontend laden."""
+    card = Path(__file__).parent / "frontend" / CARD_FILE
+    content = await hass.async_add_executor_job(card.read_bytes)
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(CARD_URL, str(card), cache_headers=False)]
+    )
+    # Die Prüfsumme sorgt dafür, dass Browser nach einem Update neu laden.
+    digest = hashlib.sha256(content).hexdigest()[:8]
+    add_extra_js_url(hass, f"{CARD_URL}?v={digest}")
+
+
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Aktionen registrieren."""
+    """Karte und Aktionen registrieren."""
+    await _async_register_card(hass)
 
     async def add_parcel(call: ServiceCall) -> None:
         entry = _loaded_entry(hass)

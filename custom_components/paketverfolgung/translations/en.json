@@ -122,6 +122,9 @@
           "delivered_at": {
             "name": "Delivered at"
           },
+          "removal_date": {
+            "name": "Removed on"
+          },
           "events": {
             "name": "History"
           },

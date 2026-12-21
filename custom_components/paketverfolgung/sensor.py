@@ -18,7 +18,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .carriers import CARRIER_NAMES
 from .const import DOMAIN
 from .coordinator import PaketConfigEntry, PaketCoordinator, Parcel
-from .models import ParcelStatus
+from .models import BERLIN, ParcelStatus
 
 PARALLEL_UPDATES = 0
 
@@ -112,6 +112,7 @@ class ParcelSensor(CoordinatorEntity[PaketCoordinator], SensorEntity):
         if not (parcel := self._parcel):
             return None
         result = parcel.result
+        removal = self.coordinator.removal_time(parcel)
         return {
             "number": parcel.number,
             "carrier": CARRIER_NAMES.get(parcel.carrier or ""),
@@ -120,6 +121,7 @@ class ParcelSensor(CoordinatorEntity[PaketCoordinator], SensorEntity):
             "expected_from": result.expected_from if result else None,
             "expected_to": result.expected_to if result else None,
             "delivered_at": result.delivered_at if result else None,
+            "removal_date": removal.astimezone(BERLIN).date() if removal else None,
             "events": [{"time": e.time, "text": e.text} for e in result.events]
             if result
             else [],

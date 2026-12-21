@@ -267,19 +267,20 @@ class PaketCoordinator(DataUpdateCoordinator[dict[str, Parcel]]):
             },
         )
 
+    def removal_time(self, parcel: Parcel) -> datetime | None:
+        """Ab wann ein zugestelltes Paket entfernt wird; None = gar nicht."""
+        keep_days = self.config_entry.options.get(CONF_KEEP_DAYS, DEFAULT_KEEP_DAYS)
+        if not (keep_days and parcel.is_delivered and parcel.delivered_seen):
+            return None
+        return parcel.delivered_seen + timedelta(days=keep_days)
+
     @callback
     def _remove_old_parcels(self) -> None:
         """Zugestellte Pakete nach der eingestellten Frist entfernen."""
-        keep_days = self.config_entry.options.get(CONF_KEEP_DAYS, DEFAULT_KEEP_DAYS)
-        if not keep_days:
-            return
-        limit = dt_util.utcnow() - timedelta(days=keep_days)
+        now = dt_util.utcnow()
         for subentry_id, parcel in list(self.parcels.items()):
-            if (
-                parcel.is_delivered
-                and parcel.delivered_seen
-                and parcel.delivered_seen < limit
-            ):
+            removal = self.removal_time(parcel)
+            if removal and removal < now:
                 del self.parcels[subentry_id]
                 self.hass.config_entries.async_remove_subentry(
                     self.config_entry, subentry_id

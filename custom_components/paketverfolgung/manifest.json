@@ -3,11 +3,12 @@
   "name": "Paketverfolgung",
   "codeowners": ["@Sm0by"],
   "config_flow": true,
+  "dependencies": ["frontend", "http"],
   "documentation": "https://github.com/Sm0by/ha-paketverfolgung",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Sm0by/ha-paketverfolgung/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

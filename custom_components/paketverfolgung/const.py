@@ -21,3 +21,6 @@ MAX_KEEP_DAYS = 60
 
 EVENT_STATUS_CHANGED = "paketverfolgung_status_changed"
 MAX_EVENTS = 15
+
+CARD_FILE = "paket-karte.js"
+CARD_URL = f"/{DOMAIN}/{CARD_FILE}"

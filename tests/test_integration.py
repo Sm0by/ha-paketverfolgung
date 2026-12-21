@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 from http import HTTPStatus
+from pathlib import Path
 
 from freezegun.api import FrozenDateTimeFactory
 import pytest
@@ -11,6 +12,7 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import ServiceValidationError
@@ -22,7 +24,11 @@ from custom_components.paketverfolgung.carriers import (
     GLS_URL,
     HERMES_URL,
 )
-from custom_components.paketverfolgung.const import DOMAIN, EVENT_STATUS_CHANGED
+from custom_components.paketverfolgung.const import (
+    CARD_URL,
+    DOMAIN,
+    EVENT_STATUS_CHANGED,
+)
 
 from . import payloads as p
 
@@ -208,6 +214,8 @@ async def test_delivered_is_not_polled_and_removed_later(hass, aioclient_mock, f
     await tick(hass, freezer, minutes=31)
     assert not aioclient_mock.mock_calls
     assert entry.subentries
+    removal = hass.states.get(f"sensor.paket_{p.DHL}").attributes["removal_date"]
+    assert str(removal) == "2026-12-25"
     await tick(hass, freezer, days=3)
     assert not entry.subentries
     assert hass.states.get(f"sensor.paket_{p.DHL}") is None
@@ -293,3 +301,25 @@ async def test_options_change_interval(hass, aioclient_mock):
     await hass.async_block_till_done()
     assert entry.runtime_data.update_interval == timedelta(minutes=60)
     assert entry.options["postcode"] == ""
+
+
+async def test_removal_date_only_when_removal_is_planned(hass, aioclient_mock):
+    mock_all(aioclient_mock, dhl=p.dhl(), gls=p.gls())
+    await setup(hass, [p.DHL, p.GLS], keep_days=0)
+    for number in (p.DHL, p.GLS):
+        attributes = hass.states.get(f"sensor.paket_{number}").attributes
+        assert attributes["removal_date"] is None
+
+
+async def test_card_is_served_and_loaded(hass, aioclient_mock):
+    await setup(hass)
+    (served,) = hass.http.async_register_static_paths.await_args.args[0]
+    assert served.url_path == CARD_URL
+    source = Path(served.path).read_text(encoding="utf8")
+    (url,) = hass.data[DATA_EXTRA_MODULE_URL]
+    assert url.startswith(f"{CARD_URL}?v=")
+    # Die Karte findet Pakete über diese Namen; sie müssen zusammenpassen.
+    assert f'const DOMAIN = "{DOMAIN}"' in source
+    for action in ("add_parcel", "remove_parcel"):
+        assert f'"{action}"' in source
+        assert hass.services.has_service(DOMAIN, action)

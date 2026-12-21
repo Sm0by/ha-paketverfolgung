@@ -26,12 +26,33 @@ Die Postleitzahl ist optional. Sie geht nur an GLS.
 ## Pakete hinzufügen
 
 - in der Integration über **Paket hinzufügen**
-- auf dem Dashboard über das Textfeld **Neue Sendungsnummer**: Nummer eintippen, Enter
+- in der Dashboard-Karte, dort auch gleich mit Namen
+- über das Textfeld **Neue Sendungsnummer**: Nummer eintippen, Enter
 - mit der Aktion `paketverfolgung.add_parcel` (`number`, optional `name` und `carrier`)
 
 Den Paketdienst erkennt die Integration an der Nummer. Passen mehrere, fragt sie diese nacheinander, bis einer die Sendung kennt. Bei zwölf Ziffern erfährt also auch GLS die Nummer, wenn DHL sie nicht kennt, und bei 14 Ziffern DPD, wenn Hermes sie nicht kennt. Wer das nicht möchte, wählt den Dienst von Hand.
 
 Zugestellte Pakete werden nicht mehr abgefragt und nach drei Tagen entfernt (einstellbar, 0 = nie).
+
+## Karte für das Dashboard
+
+Die Karte kommt mit der Integration, es ist nichts extra zu installieren. Im Dashboard **Karte hinzufügen** wählen und nach „Paketverfolgung“ suchen. Taucht sie nach dem Einrichten nicht auf, die Seite einmal neu laden.
+
+![Paketkarte im hellen und im kompakten Layout](docs/karte.png)
+
+Ein Tipp auf ein Paket zeigt Verlauf, Sendungsnummer und den Link zum Paketdienst; dort lässt es sich auch entfernen. Die Karte passt sich dem Theme an und spricht Deutsch und Englisch.
+
+| Option | Bedeutung | Standard |
+|---|---|---|
+| `title` | Überschrift | „Pakete“ |
+| `layout` | `full` oder `compact` (eine Zeile je Paket, ohne Eingabefeld und ohne zugestellte Pakete) | `full` |
+| `hide_add` | Eingabefeld ausblenden | `false` |
+| `hide_delivered` | zugestellte Pakete ausblenden | `false` |
+
+```yaml
+type: custom:paket-karte
+layout: compact
+```
 
 ## Entitäten
 
@@ -50,7 +71,7 @@ Ist ein Paketdienst nicht erreichbar, bleibt der letzte Stand stehen, und der Gr
 
 Die Entitäts-IDs gelten für ein deutschsprachiges Home Assistant.
 
-Markdown-Karte mit allen offenen Paketen:
+Eigene Markdown-Karte statt der mitgelieferten:
 
 ```yaml
 type: markdown
